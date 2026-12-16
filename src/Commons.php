@@ -10,7 +10,6 @@ use Krinkle\Intuition\Intuition;
 use MediaWiki\OAuthClient\Client;
 use MediaWiki\OAuthClient\Token;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpFoundation\Session\Session;
 
 class Commons
 {

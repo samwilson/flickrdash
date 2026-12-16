@@ -33,9 +33,9 @@
         "wikimedia/toolforge-bundle": "^1.9"
     },
     "require-dev": {
-        "mediawiki/mediawiki-codesniffer": "^52.0",
         "mediawiki/minus-x": "^2.0",
         "php-coveralls/php-coveralls": "^2.9",
+        "slevomat/coding-standard": "^6",
         "symfony/debug-pack": "^1.0",
         "symfony/profiler-pack": "^1.0",
         "symfony/test-pack": "^1.1"

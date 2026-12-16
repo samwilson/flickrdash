@@ -3,7 +3,6 @@ declare(strict_types = 1);
 
 namespace App\Controller;
 
-use Addwiki\Mediawiki\Api\Client\Action\ActionApi;
 use Addwiki\Mediawiki\Api\Client\Action\Request\ActionRequest;
 use Addwiki\Mediawiki\Api\Client\MediaWiki;
 use App\Commons;
@@ -25,12 +24,13 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
+// phpcs:disable SlevomatCodingStandard.Namespaces.UnusedUses.UnusedUse
 use Symfony\Component\Routing\Attribute\Route;
 
 class MainController extends ControllerBase
 {
 
-    #[Route( '/', name: 'home' )]
+    #[Route('/', name: 'home')]
     public function home(RequestStack $requestStack, Commons $commons, Flickr $flickr): Response
     {
         $flickrLoggedIn = '' !== $flickr->getUserId();
@@ -59,8 +59,8 @@ class MainController extends ControllerBase
         ]);
     }
 
-    #[Route( 'edit/{commonsTitle}', name: 'editCommons', requirements: ['commonsTitle' => 'File:.*'], methods: ['GET'])]
-    #[Route( 'edit/{flickrId}', name: 'editFlickr', requirements: ['flickrId' => '\d+'], methods: ['GET'])]
+    #[Route('edit/{commonsTitle}', name: 'editCommons', requirements: ['commonsTitle' => 'File:.*'], methods: ['GET'])]
+    #[Route('edit/{flickrId}', name: 'editFlickr', requirements: ['flickrId' => '\d+'], methods: ['GET'])]
     #[Route(
         'edit/{flickrId}/{commonsTitle}',
         name: 'editBoth',
@@ -354,13 +354,13 @@ class MainController extends ControllerBase
         ]);
     }
 
-     #[Route('edit/{commonsTitle}', name: 'saveCommons', requirements: ['commonsTitle' => 'File:.*'], methods: ['POST'])]
-     #[Route('edit/{flickrId}', name: 'saveFlickr', requirements: ['flickrId' => '\d+'], methods: ['POST'])]
-     #[Route(
-          'edit/{flickrId}/{commonsTitle}',
-          name: 'saveBoth',
-          requirements: ['commonsTitle' => 'File:.*', 'flickrId' => '\d+'],
-          methods: ['POST']
+    #[Route('edit/{commonsTitle}', name: 'saveCommons', requirements: ['commonsTitle' => 'File:.*'], methods: ['POST'])]
+    #[Route('edit/{flickrId}', name: 'saveFlickr', requirements: ['flickrId' => '\d+'], methods: ['POST'])]
+    #[Route(
+        'edit/{flickrId}/{commonsTitle}',
+        name: 'saveBoth',
+        requirements: ['commonsTitle' => 'File:.*', 'flickrId' => '\d+'],
+        methods: ['POST']
     )]
     public function save(
         Request $request,
@@ -427,7 +427,7 @@ class MainController extends ControllerBase
         return $this->redirectToRoute('editCommons', ['commonsTitle' => $commonsTitle]);
     }
 
-    #[Route( '/tags', name: 'tags' )]
+    #[Route('/tags', name: 'tags')]
     public function tagSearch(Request $request, Flickr $flickr): Response
     {
         $resultCount = 10;
@@ -436,7 +436,7 @@ class MainController extends ControllerBase
         if ($searchTerm) {
             // Get Wikidata.
             $api = MediaWiki::newFromEndpoint('https://www.wikidata.org/w/api.php');
-            $req = ActionRequest::simpleGet( 'wbsearchentities')
+            $req = ActionRequest::simpleGet('wbsearchentities')
                 ->addParams([
                     'search' => $searchTerm,
                     'type' => 'item',

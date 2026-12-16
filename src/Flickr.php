@@ -10,7 +10,6 @@ use PHPUnit\Framework\MockObject\Generator\RuntimeException;
 use Samwilson\PhpFlickr\PhotosApi;
 use Samwilson\PhpFlickr\PhpFlickr;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpFoundation\Session\Session;
 
 class Flickr
 {
@@ -169,6 +168,9 @@ class Flickr
     {
         $tags = $this->flickr->tags()->getRelated($searchTerm);
         $out = [];
+        if (!isset($tags['tag']) || !is_array($tags['tag'])) {
+            return $out;
+        }
         foreach ($tags['tag'] as $tag) {
             $out[] = $tag;
         }

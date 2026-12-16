@@ -6,6 +6,7 @@ namespace App\Controller;
 use App\Commons;
 use App\Flickr;
 use Symfony\Component\HttpFoundation\Response;
+// phpcs:disable SlevomatCodingStandard.Namespaces.UnusedUses.UnusedUse
 use Symfony\Component\Routing\Attribute\Route;
 
 class GeoController extends ControllerBase
