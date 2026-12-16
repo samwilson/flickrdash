@@ -1,0 +1,6 @@
+- name: flickrdash-composer-install
+  command: composer -d tool --no-dev -o install
+  image: php8.2
+- name: flickrdash-npm-build
+  command: cd tool && npm ci && npm run build
+  image: node22
