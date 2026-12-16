@@ -2,10 +2,10 @@
   "entrypoints": {
     "app": {
       "css": [
-        "assets/app.a608f5e5.css"
+        "/assets/app.css"
       ],
       "js": [
-        "assets/app.bc7accdf.js"
+        "/assets/app.js"
       ]
     }
   }

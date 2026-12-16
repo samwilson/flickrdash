@@ -17,7 +17,7 @@ $( function () {
     }
     $.i18n().locale = lang;
     $.i18n().load( messagesToLoadUls );
-    $.i18n().load( messagesToLoadApp ).then( App.FlickrDupes.init );
+    $.i18n().load( messagesToLoadApp ); // .then( App.FlickrDupes.init );
 } );
 
 $(function () {
@@ -55,11 +55,11 @@ $(function () {
         // Add a marker at the specified location.
         function addMarker(latLng) {
             var mapPinUrlPath, icon;
-            if (map.hasLayer(marker)) {
+            if (marker && map.hasLayer(marker)) {
                 map.removeLayer(marker);
             }
             mapPinUrlPath = require('../node_modules/oojs-ui/dist/themes/wikimediaui/images/icons/mapPin.svg');
-            icon = L.icon({iconUrl: appConfig.baseUrl + 'assets/' + mapPinUrlPath, iconAnchor: [10, 20]});
+            icon = L.icon({iconUrl: mapPinUrlPath, iconAnchor: [10, 20]});
             marker = L.marker(latLng, { clickable:true, draggable:true, icon: icon });
             marker.on({add: recordNewCoords, dragend: recordNewCoords});
             marker.addTo(map);

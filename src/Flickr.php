@@ -6,9 +6,10 @@ namespace App;
 use App\Controller\FlickrAuthController;
 use DateTime;
 use OAuth\OAuth1\Token\StdOAuth1Token;
+use PHPUnit\Framework\MockObject\Generator\RuntimeException;
 use Samwilson\PhpFlickr\PhotosApi;
 use Samwilson\PhpFlickr\PhpFlickr;
-use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 class Flickr
 {
@@ -25,10 +26,10 @@ class Flickr
     /** @var string */
     protected $userId;
 
-    public function __construct(Session $session, PhpFlickr $phpFlickr)
+    public function __construct(RequestStack $requestStack, PhpFlickr $phpFlickr)
     {
         /** @var StdOAuth1Token $accessToken */
-        $accessToken = $session->get(FlickrAuthController::SESSION_KEY);
+        $accessToken = $requestStack->getSession()->get(FlickrAuthController::SESSION_KEY);
         $this->userId = '';
         if ($accessToken) {
             $phpFlickr->getOauthTokenStorage()->storeAccessToken('Flickr', $accessToken);
@@ -60,19 +61,24 @@ class Flickr
         if (isset($this->info[$id])) {
             return $this->info[$id];
         }
+        $largestSize = $this->flickr->photos()->getLargestSize($id);
+        if (!isset($largestSize['source'])) {
+            throw new RuntimeException('Unable to get original URL from Flickr.');
+        }
+        $largestSizeUrl = $largestSize['source'];
         $photoInfo = $this->flickr->photos()->getInfo($id);
-        $exif = $this->flickr->photos_getExif($id);
+        $exif = $this->flickr->photos()->getExif($id);
         $photoInfo['camera'] = $exif['camera'] ?? false;
         $photoInfo['shorturl'] = $this->flickr->urls()->getShortUrl($id);
         $photoInfo['img_src'] = $this->flickr->urls()->getImageUrl($photoInfo, PhotosApi::SIZE_MEDIUM_800);
-        $photoInfo['original_url'] = $this->flickr->urls()->getImageUrl($photoInfo, PhotosApi::SIZE_ORIGINAL);
+        $photoInfo['original_url'] = $largestSizeUrl;
         if ($extended) {
             $photoInfo['dateuploaded_formatted'] = date('Y-m-d H:i:s', (int)$photoInfo['dateuploaded']);
             $sizes = $this->flickr->photos()->getSizes($id);
             foreach ($sizes['size'] as $size) {
                 $photoInfo['sizes'][$size['label']] = $size;
             }
-            $photoInfo['contexts'] = $this->flickr->photos_getAllContexts($id);
+            $photoInfo['contexts'] = $this->flickr->photos()->getAllContexts($id);
         }
         $photoInfo['commons_license_template'] = '';
         foreach (Commons::getLicenses() as $license) {
@@ -123,7 +129,7 @@ class Flickr
         $this->flickr->photos()->setMeta($photoId, $data['title'], $data['description']);
         $this->flickr->photos()->setDates($photoId, new DateTime($data['datetaken']), $data['datetakengranularity']);
         if (!empty($data['latitude'])) {
-            $this->flickr->photos_geo_setLocation($photoId, $data['latitude'], $data['longitude'], $data['accuracy']);
+            $this->flickr->photosGeo()->setLocation($photoId, $data['latitude'], $data['longitude'], $data['accuracy']);
         }
         if (!empty($data['tags'])) {
             $this->flickr->photos()->setTags($photoId, $data['tags']);
@@ -160,8 +166,11 @@ class Flickr
      */
     public function getTags(string $searchTerm): array
     {
-        $tags = $this->flickr->tags_getRelated($searchTerm);
+        $tags = $this->flickr->tags()->getRelated($searchTerm);
         $out = [];
+        if (!isset($tags['tag']) || !is_array($tags['tag'])) {
+            return $out;
+        }
         foreach ($tags['tag'] as $tag) {
             $out[] = $tag;
         }

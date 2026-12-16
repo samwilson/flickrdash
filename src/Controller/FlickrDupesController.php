@@ -12,15 +12,14 @@ use Symfony\Component\Cache\Adapter\FilesystemAdapter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
-use Symfony\Component\Routing\Annotation\Route;
+// phpcs:disable SlevomatCodingStandard.Namespaces.UnusedUses.UnusedUse
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Cache\ItemInterface;
 
 class FlickrDupesController extends ControllerBase
 {
 
-    /**
-     * @Route("/flickr/dupes", name="flickr_dupes")
-     */
+    #[Route('/flickr/dupes', name: 'flickr_dupes')]
     public function main(Request $request, Flickr $flickr, Session $session, Intuition $intuition): Response
     {
         $paramsForRedirect = [];
@@ -70,8 +69,8 @@ class FlickrDupesController extends ControllerBase
 
     /**
      * Find the next set of duplicates.
-     * @Route("/flickr/dupes/find", name="flickr_dupes_find")
      */
+    #[Route('/flickr/dupes/find', name: 'flickr_dupes_find')]
     public function find(Flickr $flickr): Response
     {
         if (!$flickr->getUserId()) {
@@ -82,7 +81,7 @@ class FlickrDupesController extends ControllerBase
         $cacheKey = 'flickr-tags';
         $tags = $cache->get($cacheKey, function (ItemInterface $item) use ($flickr) {
             $item->expiresAfter(60 * 30);
-            $tags = $flickr->getFlickr()->tags_getListUser();
+            $tags = $flickr->getFlickr()->tags()->getListUser();
             $filteredTags = array_filter($tags, function ($tag) {
                 // Only include checksum tags.
                 if ('checksum:' === substr($tag, 0, strlen('checksum:'))) {
@@ -115,12 +114,8 @@ class FlickrDupesController extends ControllerBase
 
     /**
      * Compare two FLickr photos and provide the means of deleting one.
-     * @Route(
-     *     "/flickr/dupes/{id1}/{id2}",
-     *     name="flickr_dupes_compare",
-     *     requirements={"id1"="\d+", "id2"="\d+"}
-     *     )
      */
+    #[Route('/flickr/dupes/{id1}/{id2}', name: 'flickr_dupes_compare', requirements: ['id1' => '\d+', 'id2' => '\d+'])]
     public function compare(Flickr $flickr, Session $session, string $id1, string $id2): Response
     {
         if (!$flickr->getUserId()) {
@@ -146,12 +141,12 @@ class FlickrDupesController extends ControllerBase
 
     /**
      * Delete the given Flickr photo.
-     * @Route( "/flickr/dupes/delete", name="flickr_dupes_delete", methods="POST")
      */
+    #[Route('/flickr/dupes/delete', name: 'flickr_dupes_delete', methods: ['POST'])]
     public function delete(Request $request, Flickr $flickr): Response
     {
         $id = (int)$request->get('id');
-        $flickr->getFlickr()->photos_delete($id);
+        $flickr->getFlickr()->photos()->delete($id);
         return $this->redirectToRoute('flickr_dupes');
     }
 }

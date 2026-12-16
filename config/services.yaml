@@ -34,7 +34,20 @@ services:
     App\Commons:
         $wikiUrl: '%env(WIKI_URL)%'
         $oauthClient: '@MediaWiki\OAuthClient\Client'
-        $session: "@session"
 
-    App\Flickr:
-        $session: "@session"
+    toolforge.oauth.consumer:
+      class: MediaWiki\OAuthClient\Consumer
+      arguments:
+        - '%toolforge.oauth.consumer_key%'
+        - '%toolforge.oauth.consumer_secret%'
+
+    MediaWiki\OAuthClient\ClientConfig:
+      arguments:
+        - '%toolforge.oauth.url%'
+      calls:
+        - setConsumer: [ '@toolforge.oauth.consumer' ]
+        - setUserAgent: [ 'flickrdash.toolforge.org' ]
+
+    MediaWiki\OAuthClient\Client:
+      arguments:
+        - '@MediaWiki\OAuthClient\ClientConfig'

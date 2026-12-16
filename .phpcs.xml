@@ -1,6 +1,9 @@
 <?xml version="1.0"?>
 <ruleset name="A Flickr Tool">
-    <rule ref="./vendor/wikimedia/toolforge-bundle/Resources/phpcs/ruleset.xml" />
+    <rule ref="./vendor/wikimedia/toolforge-bundle/Resources/phpcs/ruleset.xml">
+        <exclude name="Generic.Files.LineLength.TooLong" />
+        <exclude name="Generic.Files.LineLength.TooLong" />
+    </rule>
     <file>.</file>
     <exclude-pattern>*.js</exclude-pattern><!-- Javascript linting is handled by ESLint; see .eslintrc.js -->
     <exclude-pattern>.phpunit/</exclude-pattern>
@@ -8,6 +11,7 @@
     <exclude-pattern>node_modules/</exclude-pattern>
     <exclude-pattern>var/</exclude-pattern>
     <exclude-pattern>public/assets</exclude-pattern>
+    <exclude-pattern>config/reference.php</exclude-pattern>
     <rule ref="SlevomatCodingStandard.Files.TypeNameMatchesFileName">
         <properties>
             <property name="rootNamespaces" type="array">

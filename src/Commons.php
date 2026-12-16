@@ -5,10 +5,11 @@ namespace App;
 
 use CURLFile;
 use Exception;
+use GuzzleHttp\RequestOptions;
 use Krinkle\Intuition\Intuition;
 use MediaWiki\OAuthClient\Client;
 use MediaWiki\OAuthClient\Token;
-use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 class Commons
 {
@@ -31,12 +32,12 @@ class Commons
     /** @var string */
     protected $lang;
 
-    public function __construct(string $wikiUrl, Client $oauthClient, Session $session, Intuition $intuition)
+    public function __construct(string $wikiUrl, Client $oauthClient, RequestStack $requestStack, Intuition $intuition)
     {
         $this->apiUrl = $wikiUrl;
-        $this->accessToken = $session->get('oauth.access_token');
+        $this->accessToken = $requestStack->getSession()->get('oauth.access_token');
         $this->oauthClient = $oauthClient;
-        $loggedInUser = $session->get('logged_in_user');
+        $loggedInUser = $requestStack->getSession()->get('logged_in_user');
         $this->currentUser = $loggedInUser ? $loggedInUser->username : false;
         $this->lang = $intuition->getLang();
     }
@@ -226,7 +227,7 @@ class Commons
         // Download from FLickr.
         $flickrInfo = $flickr->getInfo($flickrId);
         $tmpFlickrDownload = tempnam(sys_get_temp_dir(), 'flickr');
-        copy($flickrInfo['original_url'], $tmpFlickrDownload);
+        ( new \GuzzleHttp\Client() )->get($flickrInfo['original_url'], [RequestOptions::SINK => $tmpFlickrDownload]);
 
         // 1. Get the CSRF token.
         $csrfTokenParams = [
@@ -294,11 +295,15 @@ class Commons
      */
     public static function getLicenses(): array
     {
+        // See https://www.flickr.com/services/api/explore/flickr.photos.licenses.getInfo for Flickr license IDs.
         return [
-            ['flickr_license_id' => 5, 'commons_template' => 'cc-by-sa-2.0'],
             ['flickr_license_id' => 4, 'commons_template' => 'cc-by-2.0'],
-            ['flickr_license_id' => 9, 'commons_template' => 'cc-zero'],
+            ['flickr_license_id' => 5, 'commons_template' => 'cc-by-sa-2.0'],
             ['flickr_license_id' => 8, 'commons_template' => 'pd-usgov'],
+            ['flickr_license_id' => 9, 'commons_template' => 'cc-zero'],
+            ['flickr_license_id' => 10, 'commons_template' => 'PDMark-owner'], // Public Domain Mark
+            ['flickr_license_id' => 11, 'commons_template' => 'cc-by-4.0'], // CC BY 4.0
+            ['flickr_license_id' => 12, 'commons_template' => 'cc-by-sa-4.0'], // CC BY-SA 4.0
         ];
     }
 
