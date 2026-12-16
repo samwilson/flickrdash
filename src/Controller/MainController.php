@@ -184,10 +184,11 @@ class MainController extends ControllerBase
         }
 
         // Flickr fields.
+        $flickrDisabled = !($flickrFile['ismine'] ?? false);
         $flickrTitleWidget = new TextInputWidget([
             'value' => $flickrFile['title'] ?? '',
             'name' => 'flickr[title]',
-            'disabled' => !$flickrFile['ismine'],
+            'disabled' => $flickrDisabled,
         ]);
         $flickrTitleField = new FieldLayout(
             $flickrTitleWidget,
@@ -195,11 +196,11 @@ class MainController extends ControllerBase
         );
         $flickrDescriptionWidget =new MultilineTextInputWidget([
             'id' => 'flickr-description-widget',
-            'value' => $flickrFile['description'],
+            'value' => $flickrFile['description'] ?? '',
             'name' => 'flickr[description]',
             'rows' => 5,
             'infusable' => true,
-            'disabled' => !$flickrFile['ismine'],
+            'disabled' => $flickrDisabled,
         ]);
         $flickrDescriptionField = new FieldLayout(
             $flickrDescriptionWidget,
@@ -208,7 +209,7 @@ class MainController extends ControllerBase
         $flickrDateTakenWidget = new TextInputWidget([
             'value' => $flickrFile['dates']['taken'] ?? '',
             'name' => 'flickr[datetaken]',
-            'disabled' => !$flickrFile['ismine'],
+            'disabled' => $flickrDisabled,
         ]);
         $flickrDateTakenField = new FieldLayout(
             $flickrDateTakenWidget,
@@ -224,7 +225,7 @@ class MainController extends ControllerBase
             'value' => $flickrFile['dates']['takengranularity'] ?? '',
             'name' => 'flickr[datetakengranularity]',
             'infusable' => true,
-            'disabled' => !$flickrFile['ismine'],
+            'disabled' => $flickrDisabled,
         ]);
         $flickrDateTakenGranularityField = new FieldLayout(
             $flickrDateTakenGranularityWidget,
@@ -241,7 +242,7 @@ class MainController extends ControllerBase
         $flickrLicenseWidget = new DropdownInputWidget([
             'options' => $licenseOptions,
             'value' => $flickrFile['license'] ?? '',
-            'disabled' => !$flickrFile['ismine'],
+            'disabled' => $flickrDisabled,
         ]);
         $flickrLicenseField = new FieldLayout(
             $flickrLicenseWidget,
@@ -251,7 +252,7 @@ class MainController extends ControllerBase
             'value' => $flickrFile['location']['latitude'] ?? '',
             'name' => 'flickr[latitude]',
             'infusable' => true,
-            'disabled' => !$flickrFile['ismine'],
+            'disabled' => $flickrDisabled,
         ]);
         $flickrLocationLatitudeField = new FieldLayout(
             $flickrLocationLatitudeWidget,
@@ -261,7 +262,7 @@ class MainController extends ControllerBase
             'value' => $flickrFile['location']['longitude'] ?? '',
             'name' => 'flickr[longitude]',
             'infusable' => true,
-            'disabled' => !$flickrFile['ismine'],
+            'disabled' => $flickrDisabled,
         ]);
         $flickrLocationLongitudeField = new FieldLayout(
             $flickrLocationLongitudeWidget,
@@ -289,7 +290,7 @@ class MainController extends ControllerBase
             'value' => $flickrFile['location']['accuracy'] ?? '1',
             'name' => 'flickr[accuracy]',
             'infusable' => true,
-            'disabled' => !$flickrFile['ismine'],
+            'disabled' => $flickrDisabled,
         ]);
         $flickrLocationAccuracyField = new FieldLayout(
             $flickrLocationAccuracyWidget,
@@ -312,9 +313,9 @@ class MainController extends ControllerBase
         );
         $flickrTagsWidget = new TextInputWidget([
             'name' => 'flickr[tags]',
-            'disabled' => !$flickrFile['ismine'] || 3 !== $flickrFile['permissions']['permaddmeta'],
+            'disabled' => $flickrDisabled || 3 !== ($flickrFile['permissions']['permaddmeta'] ?? null),
         ]);
-        $flickrTagsWidget->setData($flickrFile['tags']['tag']);
+        $flickrTagsWidget->setData($flickrFile['tags']['tag'] ?? null);
         $flickrTagsField = new FieldLayout(
             $flickrTagsWidget,
             [
