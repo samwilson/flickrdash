@@ -1,16 +1,26 @@
 {
+  "private": true,
+  "scripts": {
+    "build": "encore production",
+    "watch": "encore dev --watch"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.8",
+    "@babel/preset-env": "^8.1.5",
+    "@symfony/webpack-encore": "^7.2.1",
+    "copy-webpack-plugin": "^14.0.0",
+    "less": "^4.9.1",
+    "less-loader": "^12.3.3",
+    "webpack": "^5.113.0",
+    "webpack-cli": "^7.3.3"
+  },
   "dependencies": {
-    "@symfony/webpack-encore": "0.27.0",
     "@wikimedia/jquery.i18n": "1.0",
-    "copy-webpack-plugin": "5.0.3",
-    "css-loader": "3.0.0",
-    "jquery": "3.4.1",
-    "jquery.uls": "0.1",
-    "leaflet": "1.5.1",
-    "less": "3.9",
-    "less-loader": "4.1.0",
-    "oojs-ui": "^0.35",
-    "popper.js": "1.15.0",
-    "wikimedia-ui-base": "0.14.0"
+    "jquery": "^3.4.1",
+    "jquery.uls": "^0.1.0",
+    "leaflet": "^1.5.1",
+    "oojs-ui": "^0.35.1",
+    "popper.js": "^1.15.0",
+    "wikimedia-ui-base": "^0.14.0"
   }
 }

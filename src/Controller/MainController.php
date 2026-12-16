@@ -3,10 +3,11 @@ declare(strict_types = 1);
 
 namespace App\Controller;
 
+use Addwiki\Mediawiki\Api\Client\Action\ActionApi;
+use Addwiki\Mediawiki\Api\Client\Action\Request\ActionRequest;
+use Addwiki\Mediawiki\Api\Client\MediaWiki;
 use App\Commons;
 use App\Flickr;
-use Mediawiki\Api\FluentRequest;
-use Mediawiki\Api\MediawikiApi;
 use OOUI\ButtonInputWidget;
 use OOUI\ButtonWidget;
 use OOUI\CheckboxInputWidget;
@@ -21,24 +22,23 @@ use Samwilson\PhpFlickr\FlickrException;
 use Samwilson\PhpFlickr\Util;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 class MainController extends ControllerBase
 {
 
-    /**
-     * @Route("/", name="home")
-     */
-    public function home(Session $session, Commons $commons, Flickr $flickr): Response
+    #[Route( '/', name: 'home' )]
+    public function home(RequestStack $requestStack, Commons $commons, Flickr $flickr): Response
     {
         $flickrLoggedIn = '' !== $flickr->getUserId();
         $recentFlickrFiles = [];
         if ($flickrLoggedIn) {
             $recentFlickrFiles = $flickr->getRecentUploads();
         }
-        $commonsLoggedIn = $session->has('logged_in_user');
+        $commonsLoggedIn = $requestStack->getSession()->has('logged_in_user');
         $recentCommonsFiles = [];
         if ($commonsLoggedIn) {
             $recentCommonsFiles = $commons->getRecentUploads();
@@ -59,19 +59,17 @@ class MainController extends ControllerBase
         ]);
     }
 
-    /**
-     * @Route("edit/{commonsTitle}", name="editCommons", requirements={"commonsTitle"="File:.*"}, methods={"GET"})
-     * @Route("edit/{flickrId}", name="editFlickr", requirements={"flickrId"="\d+"}, methods={"GET"})
-     * @Route(
-     *     "edit/{flickrId}/{commonsTitle}",
-     *     name="editBoth",
-     *     requirements={"commonsTitle"="File:.*", "flickrId"="\d+"},
-     *     methods={"GET"}
-     *     )
-     */
+    #[Route( 'edit/{commonsTitle}', name: 'editCommons', requirements: ['commonsTitle' => 'File:.*'], methods: ['GET'])]
+    #[Route( 'edit/{flickrId}', name: 'editFlickr', requirements: ['flickrId' => '\d+'], methods: ['GET'])]
+    #[Route(
+        'edit/{flickrId}/{commonsTitle}',
+        name: 'editBoth',
+        requirements: ['commonsTitle' => 'File:.*', 'flickrId' => '\d+'],
+        methods: ['GET']
+    )]
     public function edit(
         Commons $commons,
-        Session $session,
+        RequestStack $requestStack,
         Flickr $flickr,
         string $commonsTitle = '',
         string $flickrId = ''
@@ -119,7 +117,7 @@ class MainController extends ControllerBase
         }
 
         // Commons fields.
-        $commonsLoggedIn = $session->has('logged_in_user');
+        $commonsLoggedIn = $requestStack->getSession()->has('logged_in_user');
         $commonsFieldset = new FieldsetLayout();
         if (!$commonsFile) {
             $commonsUploadWidget = new CheckboxInputWidget([
@@ -150,7 +148,7 @@ class MainController extends ControllerBase
             'id' => 'commons-caption-widget',
             'name' => 'commons[caption]',
             'infusable' => true,
-            'value' => $commonsFile['caption'],
+            'value' => $commonsFile['caption'] ?? '',
         ]);
         $commonsCaptionField = new FieldLayout(
             $commonsCaptionWidget,
@@ -347,7 +345,7 @@ class MainController extends ControllerBase
         ]);
         return $this->render('edit.html.twig', [
             'alerts' => $alerts,
-            'flickr_logged_in' => $session->has(FlickrAuthController::SESSION_KEY),
+            'flickr_logged_in' => $requestStack->getSession()->has(FlickrAuthController::SESSION_KEY),
             'commons_file' => $commonsFile,
             'flickr_file' => $flickrFile,
             'commons_fieldset' => $commonsFieldset,
@@ -356,16 +354,14 @@ class MainController extends ControllerBase
         ]);
     }
 
-    /**
-     * @Route("edit/{commonsTitle}", name="saveCommons", requirements={"commonsTitle"="File:.*"}, methods={"POST"})
-     * @Route("edit/{flickrId}", name="saveFlickr", requirements={"flickrId"="\d+"}, methods={"POST"})
-     * @Route(
-     *     "edit/{flickrId}/{commonsTitle}",
-     *     name="saveBoth",
-     *     requirements={"commonsTitle"="File:.*", "flickrId"="\d+"},
-     *     methods={"POST"}
-     *     )
-     */
+     #[Route('edit/{commonsTitle}', name: 'saveCommons', requirements: ['commonsTitle' => 'File:.*'], methods: ['POST'])]
+     #[Route('edit/{flickrId}', name: 'saveFlickr', requirements: ['flickrId' => '\d+'], methods: ['POST'])]
+     #[Route(
+          'edit/{flickrId}/{commonsTitle}',
+          name: 'saveBoth',
+          requirements: ['commonsTitle' => 'File:.*', 'flickrId' => '\d+'],
+          methods: ['POST']
+    )]
     public function save(
         Request $request,
         Commons $commons,
@@ -431,9 +427,7 @@ class MainController extends ControllerBase
         return $this->redirectToRoute('editCommons', ['commonsTitle' => $commonsTitle]);
     }
 
-    /**
-     * @Route("/tags", name="tags")
-     */
+    #[Route( '/tags', name: 'tags' )]
     public function tagSearch(Request $request, Flickr $flickr): Response
     {
         $resultCount = 10;
@@ -441,16 +435,15 @@ class MainController extends ControllerBase
         $results = [];
         if ($searchTerm) {
             // Get Wikidata.
-            $api = MediawikiApi::newFromApiEndpoint('https://www.wikidata.org/w/api.php');
-            $req = FluentRequest::factory()
-                ->setAction('wbsearchentities')
+            $api = MediaWiki::newFromEndpoint('https://www.wikidata.org/w/api.php');
+            $req = ActionRequest::simpleGet( 'wbsearchentities')
                 ->addParams([
                     'search' => $searchTerm,
                     'type' => 'item',
                     'limit' => $resultCount,
                     'language' => 'en',
                 ]);
-            $response = $api->getRequest($req);
+            $response = $api->action()->request($req);
             foreach ($response['search'] as $info) {
                 $result = ['itemid' => $info['id'], 'data' => $info['label']];
                 if (isset($info['description'])) {

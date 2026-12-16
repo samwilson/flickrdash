@@ -6,23 +6,19 @@ namespace App\Controller;
 use App\Commons;
 use App\Flickr;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 class GeoController extends ControllerBase
 {
 
-    /**
-     * @Route("/commons/geotodo", name="commons_geotodo")
-     */
+    #[Route('/commons/geotodo', name: 'commons_geotodo')]
     public function commonsTodo(Commons $commons): Response
     {
         $next = $commons->getNextNonGeolocated();
         return $this->redirectToRoute('editCommons', ['commonsTitle' => $next]);
     }
 
-    /**
-     * @Route("/flickr/geotodo", name="flickr_geotodo")
-     */
+    #[Route('/flickr/geotodo', name: 'flickr_geotodo')]
     public function flickrTodo(Flickr $flickr): Response
     {
         $next = $flickr->getNextNonGeolocated();
